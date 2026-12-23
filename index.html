@@ -47,6 +47,7 @@ li b{display:block;font-weight:500;overflow-wrap:anywhere}
 li small{color:var(--mute);font-size:13px}
 li .g{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .g.out{color:var(--out)}.g.in{color:var(--in)}
+#raeumen{display:block;width:100%;margin-top:16px}
 .leer{color:var(--mute);margin:26px 4px}
 details{margin-top:28px;color:var(--mute)}
 summary{min-height:48px;display:flex;align-items:center;cursor:pointer}
@@ -79,6 +80,7 @@ details button{width:100%;margin-top:8px;color:var(--ink)}
   </div>
 </form>
 <div id="liste"></div>
+<button type="button" id="raeumen" class="weg" hidden></button>
 <details>
   <summary>Sicherung</summary>
   <button type="button" id="alles">Alle Einträge als CSV exportieren</button>
@@ -130,6 +132,7 @@ function zeichnen(){
   const offen=daten.filter(e=>!e.exp).length, x=$('export');
   x.textContent=offen?offen+(offen===1?' Eintrag':' Einträge')+' für Excel exportieren':'Alles exportiert';
   $('leiste').hidden=!offen;
+  const fertig=daten.length-offen;$('raeumen').hidden=!fertig;$('raeumen').textContent='Exportierte entfernen ('+fertig+')';
   const L=$('liste');L.textContent='';
   if(!daten.length){const p=document.createElement('p');p.className='leer';p.textContent='Noch keine Einträge. Dein erster erscheint hier.';L.append(p);return}
   const s=[...daten].sort((a,b)=>b.datum.localeCompare(a.datum)||b.neu-a.neu);
@@ -171,6 +174,11 @@ $('loeschen').onclick=()=>{
   laden();const e=daten.find(q=>q.id===bearb);if(!e)return formular();
   daten=daten.filter(q=>q!==e);if(!sichern())return;formular();zeichnen();
   toast('Gelöscht','Rückgängig',()=>{laden();daten.push(e);sichern();zeichnen()});
+};
+$('raeumen').onclick=()=>{
+  laden();const weg=daten.filter(e=>e.exp);
+  daten=daten.filter(e=>!e.exp);if(!sichern())return;formular();zeichnen();
+  toast(weg.length+(weg.length===1?' Eintrag':' Einträge')+' entfernt','Rückgängig',()=>{laden();daten.push(...weg);sichern();zeichnen()});
 };
 $('abbruch').onclick=()=>formular();
 document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>setArt(b.dataset.a));
